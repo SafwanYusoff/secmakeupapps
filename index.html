@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shade Finder – face makeup colours from Watsons and Guardian</title>
+<meta name="description" content="Pick your skin depth and undertone to get foundation, blush, lip and eyeshadow colours, with brands sold at Watsons and Guardian Malaysia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F7; --panel:#FFFFFF; --ink:#1E2240; --muted:#5B6180; --line:#D5DAE8;
+  --accent:#1E2240; --on-accent:#fff; --w:#0E8F8F; --g:#2F6B3A; --focus:#D2406F;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#14172B; --panel:#1E2240; --ink:#EEF0FA; --muted:#A3A9C9; --line:#343A63; --accent:#EEF0FA; --on-accent:#14172B; --w:#4CCFCF; --g:#7CCB8A; --focus:#FF7AA2}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 "DM Sans",system-ui,sans-serif;padding:24px 16px 48px}
+main{max-width:980px;margin:0 auto}
+h1,h2{font-family:"Bricolage Grotesque","DM Sans",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.15rem;font-weight:600}
+.lede{color:var(--muted);max-width:52ch;margin:10px 0 28px}
+.layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+@media (max-width:760px){.layout{grid-template-columns:1fr}}
+.stage{position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:20px 20px 16px;text-align:center}
+@media (max-width:760px){.stage{position:static}}
+.stage svg{width:100%;max-width:300px;height:auto}
+.stage p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-weight:700;margin-bottom:8px;padding:0}
+.hint{color:var(--muted);font-size:.88rem;margin:-4px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.sw{appearance:none;width:46px;height:46px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.chip{appearance:none;font:inherit;font-weight:500;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.cat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-bottom:14px}
+.cat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}
+.dots i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.tip{color:var(--muted);font-size:.9rem;margin:6px 0 10px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+li b{font-weight:700}
+li span.n{color:var(--muted)}
+.tags{display:flex;gap:4px;flex-shrink:0}
+.tag{font-size:.75rem;font-weight:700;color:#fff;border-radius:6px;padding:1px 8px}
+.tag.w{background:var(--w);color:#06292A}
+.tag.g{background:var(--g);color:#fff}
+@media (prefers-color-scheme:dark){.tag.g{color:#0C2412}}
+.empty{color:var(--muted);padding:6px 0}
+.scan{background:var(--panel);border:1px dashed var(--line);border-radius:20px;padding:16px 18px;margin-bottom:22px}
+.scan legend{padding:0 6px}
+.scan canvas,.scan video{display:block;width:100%;max-width:420px;border-radius:14px;margin-top:12px;background:#000;cursor:crosshair;touch-action:manipulation}
+.scan video{transform:scaleX(-1);cursor:default}
+.scan [hidden]{display:none}
+.scan .chip.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#scanmsg{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.92rem;min-height:1.5em}
+#scanmsg i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);flex-shrink:0}
+footer{margin-top:24px;color:var(--muted);font-size:.85rem;max-width:70ch}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Shade Finder</h1>
+  <p class="lede">Choose your skin depth and undertone. Get foundation, blush, lip and eye colours from brands sold at Watsons and Guardian.</p>
+
+  <div class="layout">
+    <section class="stage" aria-label="Preview">
+      <svg id="face" viewBox="0 0 200 250" role="img" aria-label="Face preview with suggested colours">
+        <path id="neck" d="M72 190 L72 235 Q100 250 128 235 L128 190Z"/>
+        <ellipse id="skin" cx="100" cy="115" rx="64" ry="82"/>
+        <ellipse class="blush" cx="64" cy="138" rx="19" ry="12" opacity=".6"/>
+        <ellipse class="blush" cx="136" cy="138" rx="19" ry="12" opacity=".6"/>
+        <ellipse class="lid" cx="72" cy="107" rx="18" ry="8" opacity=".85"/>
+        <ellipse class="lid" cx="128" cy="107" rx="18" ry="8" opacity=".85"/>
+        <path d="M58 112 Q72 102 86 112 Q72 117 58 112Z" fill="#fff"/>
+        <path d="M114 112 Q128 102 142 112 Q128 117 114 112Z" fill="#fff"/>
+        <circle cx="72" cy="109" r="4" fill="#2A1A14"/><circle cx="128" cy="109" r="4" fill="#2A1A14"/>
+        <path d="M54 94 Q72 84 90 92" stroke="#3B2A22" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M110 92 Q128 84 146 94" stroke="#3B2A22" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M100 118 Q95 138 100 144 Q106 144 106 140" stroke="#000" stroke-opacity=".18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path id="lip" d="M80 164 Q90 158 100 162 Q110 158 120 164 Q110 180 100 181 Q90 180 80 164Z"/>
+      </svg>
+      <p id="caption"></p>
+    </section>
+
+    <section aria-label="Your details and suggestions">
+      <fieldset class="scan">
+        <legend>Check from a photo</legend>
+        <p class="hint">Use daylight near a window, bare skin, no filters. Photos stay on your device and are never uploaded.</p>
+        <div class="row">
+          <button type="button" class="chip primary" id="camBtn">Use camera</button>
+          <button type="button" class="chip" id="upBtn">Upload photo</button>
+          <button type="button" class="chip" id="snap" hidden>Take photo</button>
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <video id="vid" playsinline muted hidden></video>
+        <canvas id="cv" hidden aria-label="Your photo. Tap a patch of cheek or forehead to sample the skin colour."></canvas>
+        <p id="scanmsg" role="status"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Skin depth</legend>
+        <div class="row" id="depths"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Undertone</legend>
+        <p class="hint">Gold jewellery flatters warm, silver flatters cool, both work for neutral. Green wrist veins lean warm, blue lean cool.</p>
+        <div class="row" id="unders"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Shop at</legend>
+        <div class="row" id="stores"></div>
+      </fieldset>
+      <div id="results"></div>
+    </section>
+  </div>
+
+  <footer>
+    Brand and store listings are a starting point and change often. Check stock and exact shades on watsons.com.my or guardian.com.my, and test in store. Edit the <code>PRODUCTS</code> list in this file to keep it current.
+  </footer>
+</main>
+
+<script>
+const DEPTHS = [
+  {k:'Fair', hex:'#F6DCCB'}, {k:'Light', hex:'#EDC6A8'}, {k:'Medium', hex:'#DDA982'},
+  {k:'Tan', hex:'#C48A62'}, {k:'Deep', hex:'#94603F'}, {k:'Rich deep', hex:'#5E3A26'}
+];
+const UNDERS = [
+  {k:'warm', label:'Warm', note:'golden or peachy'},
+  {k:'cool', label:'Cool', note:'pink or rosy'},
+  {k:'neutral', label:'Neutral', note:'a mix of both'}
+];
+const STORES = [{k:'both', label:'Both stores'}, {k:'W', label:'Watsons'}, {k:'G', label:'Guardian'}];
+
+// order within each depth: warm, cool, neutral
+const BLUSH = [['#F4B79B','#EFA3B8','#F2AFA9'],['#F0A07F','#E58AA8','#EC9A9A'],['#E58A63','#D9708F','#DE8180'],
+               ['#D2704B','#C25A7C','#C96A68'],['#B85A3A','#A94569','#B05358'],['#9C4529','#8C3358','#944245']];
+const LIPS  = [['#E98672','#D6677F','#DD8A86'],['#DD6E58','#C54D6C','#CF7673'],['#CC5842','#B03A5C','#BE6060'],
+               ['#B8442F','#98284A','#A84A4A'],['#9F3524','#7F1B3C','#8E3A3A'],['#8A2A1B','#6B1230','#7B2B2E']];
+const EYES_LIGHT = {warm:['#E6C09A','#C28B58','#8A5A33'], cool:['#D8C4CC','#A98494','#6E4A5C'], neutral:['#DCC6B4','#B08E78','#76574A']};
+const EYES_DEEP  = {warm:['#D9A66A','#A8693A','#5E3820'], cool:['#B98FA8','#835A78','#4A2E4B'], neutral:['#C9A58A','#8D6850','#4E3629']};
+
+const FOUNDATION_SHADES = [
+  'Look for the lightest ivory and porcelain shades (Maybelline Fit Me: 115 Ivory, 120 Classic Ivory).',
+  'Try beige shades (Maybelline Fit Me: 220 Natural Beige).',
+  'Try natural buff and sun beige (Maybelline Fit Me: 230 Natural Buff, 310 Sun Beige).',
+  'Try caramel and toffee shades (Maybelline Fit Me: 330 Toffee).',
+  'Try deep shades such as pecan (Maybelline Fit Me: 355 Pecan).',
+  'Choose the deepest shades in each range and swatch along your jaw in store.'
+];
+const UNDER_TIP = {
+  warm:'Pick shades marked yellow or warm (Y, W, golden).',
+  cool:'Pick shades marked pink or cool (C, R, rosy).',
+  neutral:'Pick shades marked neutral (N), or one step between warm and cool.'
+};
+
+// s: W = Watsons, G = Guardian. Update as ranges change.
+const PRODUCTS = {
+  foundation:[
+    {b:'Maybelline', n:'Fit Me Matte + Poreless Foundation', s:'WG'},
+    {b:"L'Oréal Paris", n:'True Match Foundation', s:'WG'},
+    {b:'Revlon', n:'ColorStay Foundation', s:'WG'},
+    {b:'Silkygirl', n:'Face foundation range', s:'WG'}
+  ],
+  blush:[
+    {b:'Maybelline', n:'Fit Me Blush', s:'WG'},
+    {b:'Silkygirl', n:'Cheek blush range', s:'WG'},
+    {b:'Essence', n:'Blush range', s:'WG'},
+    {b:'Catrice', n:'Blush Box', s:'W'}
+  ],
+  lips:[
+    {b:'Maybelline', n:'SuperStay Matte Ink', s:'WG'},
+    {b:"L'Oréal Paris", n:'Color Riche lipstick', s:'WG'},
+    {b:'Revlon', n:'Super Lustrous lipstick', s:'WG'},
+    {b:'Silkygirl', n:'Lipstick range', s:'WG'}
+  ],
+  eyes:[
+    {b:'Maybelline', n:'The Nudes palette', s:'WG'},
+    {b:'Silkygirl', n:'Eyeshadow palette range', s:'WG'},
+    {b:'Revlon', n:'ColorStay eyeshadow', s:'W'},
+    {b:'Catrice', n:'Eyeshadow palettes', s:'W'}
+  ]
+};
+
+const state = {depth:2, under:'warm', store:'both'};
+
+function adjust(hex, under){
+  const n = parseInt(hex.slice(1),16);
+  let r=n>>16, g=(n>>8)&255, b=n&255;
+  const d = {warm:[3,0,-10], cool:[2,-4,5], neutral:[0,0,0]}[under];
+  const c = v => Math.max(0,Math.min(255,v));
+  return '#'+[c(r+d[0]),c(g+d[1]),c(b+d[2])].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+function mkButtons(id, items, key, cls, render){
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  items.forEach((it,i)=>{
+    const val = it.k !== undefined && typeof state[key]==='string' ? it.k : i;
+    const btn = document.createElement('button');
+    btn.type='button'; btn.className=cls;
+    render(btn,it,i);
+    btn.setAttribute('aria-pressed', String(state[key]===val));
+    btn.addEventListener('click',()=>{state[key]=val; update();});
+    el.appendChild(btn);
+  });
+}
+
+function tags(s){
+  return (s.includes('W')?'<span class="tag w">Watsons</span>':'') + (s.includes('G')?'<span class="tag g">Guardian</span>':'');
+}
+function filtered(list){
+  return list.filter(p => state.store==='both' || p.s.includes(state.store));
+}
+function category(title, colors, tip, list){
+  const items = filtered(list);
+  const rows = items.length
+    ? items.map(p=>`<li><span><b>${p.b}</b> <span class="n">${p.n}</span></span><span class="tags">${tags(p.s)}</span></li>`).join('')
+    : '<li class="empty">No listed picks at this store. Try the other store or both.</li>';
+  return `<article class="cat"><div class="cat-head"><h2>${title}</h2><div class="dots" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div></div><p class="tip">${tip}</p><ul>${rows}</ul></article>`;
+}
+
+function update(){
+  mkButtons('depths', DEPTHS, 'depth', 'sw', (b,d)=>{b.style.background=d.hex; b.setAttribute('aria-label',d.k+' skin');b.title=d.k;});
+  mkButtons('unders', UNDERS, 'under', 'chip', (b,u)=>{b.textContent=u.label+' – '+u.note;});
+  mkButtons('stores', STORES, 'store', 'chip', (b,s)=>{b.textContent=s.label;});
+
+  const ui = UNDERS.findIndex(u=>u.k===state.under);
+  const skin = adjust(DEPTHS[state.depth].hex, state.under);
+  const blush = BLUSH[state.depth][ui];
+  const lip = LIPS[state.depth][ui];
+  const eyes = (state.depth>=4?EYES_DEEP:EYES_LIGHT)[state.under];
+
+  document.getElementById('skin').setAttribute('fill', skin);
+  document.getElementById('neck').setAttribute('fill', adjust(DEPTHS[state.depth].hex, state.under));
+  document.querySelectorAll('.blush').forEach(e=>e.setAttribute('fill', blush));
+  document.querySelectorAll('.lid').forEach(e=>e.setAttribute('fill', eyes[1]));
+  document.getElementById('lip').setAttribute('fill', lip);
+  document.getElementById('caption').textContent = DEPTHS[state.depth].k+' skin, '+state.under+' undertone';
+
+  const lipWord = {warm:'coral, brick or warm red', cool:'berry, rose or blue-red', neutral:'rosy nude or muted red'}[state.under];
+  const eyeWord = {warm:'bronze, copper and golden browns', cool:'taupe, mauve and plum', neutral:'soft browns and muted mauve'}[state.under];
+  const blushWord = state.depth<2 ? 'soft and sheer' : state.depth<4 ? 'medium intensity' : 'rich and pigmented';
+
+  document.getElementById('results').innerHTML =
+    category('Foundation', [skin], FOUNDATION_SHADES[state.depth]+' '+UNDER_TIP[state.under], PRODUCTS.foundation) +
+    category('Blush', [blush], 'Go '+blushWord+' for your depth. Apply on the apples of the cheeks.', PRODUCTS.blush) +
+    category('Lips', [lip], 'Try '+lipWord+'.', PRODUCTS.lips) +
+    category('Eyes', eyes, 'Use '+eyeWord+'. Light shade on the lid, deeper shade in the crease.', PRODUCTS.eyes);
+}
+/* ---------- Photo / camera skin check ---------- */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d', {willReadFrequently:true});
+const vid = document.getElementById('vid'), snapBtn = document.getElementById('snap');
+const fileIn = document.getElementById('file'), scanMsg = document.getElementById('scanmsg');
+let stream = null, baseImg = null;
+
+function say(text, color){
+  scanMsg.innerHTML = (color ? `<i style="background:${color}"></i>` : '') + `<span></span>`;
+  scanMsg.querySelector('span').textContent = text;
+}
+function stopCam(){
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; }
+  vid.hidden = true; snapBtn.hidden = true;
+}
+function showFrame(draw, w, h){
+  const scale = Math.min(1, 640 / w);
+  cv.width = Math.round(w*scale); cv.height = Math.round(h*scale);
+  draw(cv.width, cv.height);
+  baseImg = ctx.getImageData(0,0,cv.width,cv.height);
+  cv.hidden = false;
+  say('Tap a clear patch of cheek or forehead, away from shadows and highlights.');
+}
+
+document.getElementById('camBtn').addEventListener('click', async ()=>{
+  stopCam(); cv.hidden = true;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    say('This browser cannot open the camera here. Upload a photo instead.'); return;
+  }
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
+    vid.srcObject = stream; vid.hidden = false; snapBtn.hidden = false;
+    await vid.play();
+    say('Face the light, then press Take photo.');
+  }catch(e){
+    stopCam();
+    say('Camera access was blocked. Allow it in your browser settings, or upload a photo instead.');
+  }
+});
+
+snapBtn.addEventListener('click', ()=>{
+  const w = vid.videoWidth, h = vid.videoHeight;
+  if(!w){ say('Camera is still starting. Try again in a moment.'); return; }
+  showFrame((cw,ch)=>{ ctx.save(); ctx.translate(cw,0); ctx.scale(-1,1); ctx.drawImage(vid,0,0,cw,ch); ctx.restore(); }, w, h);
+  stopCam();
+});
+
+document.getElementById('upBtn').addEventListener('click', ()=>fileIn.click());
+fileIn.addEventListener('change', ()=>{
+  const f = fileIn.files[0]; if(!f) return;
+  stopCam();
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = ()=>{ showFrame((cw,ch)=>ctx.drawImage(img,0,0,cw,ch), img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); };
+  img.onerror = ()=>say('That file could not be read as an image. Try a JPG or PNG.');
+  img.src = url; fileIn.value = '';
+});
+
+function rgbToLab(r,g,b){
+  const f = v => { v/=255; return v>.04045 ? Math.pow((v+.055)/1.055,2.4) : v/12.92; };
+  const R=f(r), G=f(g), B=f(b);
+  let x=(R*.4124+G*.3576+B*.1805)/.95047, y=(R*.2126+G*.7152+B*.0722), z=(R*.0193+G*.1192+B*.9505)/1.08883;
+  const t = v => v>.008856 ? Math.cbrt(v) : 7.787*v+16/116;
+  const fx=t(x), fy=t(y), fz=t(z);
+  return {L:116*fy-16, a:500*(fx-fy), b:200*(fy-fz)};
+}
+const hexRgb = h => { const n=parseInt(h.slice(1),16); return [n>>16,(n>>8)&255,n&255]; };
+const toHex = (r,g,b) => '#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+
+cv.addEventListener('pointerdown', e=>{
+  if(!baseImg) return;
+  const rect = cv.getBoundingClientRect();
+  const x = Math.round((e.clientX-rect.left)*cv.width/rect.width);
+  const y = Math.round((e.clientY-rect.top)*cv.height/rect.height);
+  const r = 6, x0 = Math.max(0,x-r), y0 = Math.max(0,y-r);
+  const w = Math.min(cv.width-x0, 2*r+1), h = Math.min(cv.height-y0, 2*r+1);
+  const d = ctx.getImageData(x0,y0,w,h).data;
+  // redraw photo, then mark the sampled spot
+  ctx.putImageData(baseImg,0,0);
+  let R=0,G=0,B=0,n=0;
+  for(let i=0;i<d.length;i+=4){ R+=d[i]; G+=d[i+1]; B+=d[i+2]; n++; }
+  R/=n; G/=n; B/=n;
+  ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x,y,12,0,7); ctx.stroke();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(x,y,13.5,0,7); ctx.stroke();
+
+  const lab = rgbToLab(R,G,B);
+  const depthIdx = DEPTHS.map(dp=>Math.abs(rgbToLab(...hexRgb(dp.hex)).L - lab.L))
+                         .reduce((best,v,i,arr)=>v<arr[best]?i:best, 0);
+  const hue = Math.atan2(lab.b, lab.a) * 180/Math.PI;
+  const under = hue < 52 ? 'cool' : hue > 60 ? 'warm' : 'neutral';
+  state.depth = depthIdx; state.under = under; update();
+  say(`Matched ${DEPTHS[depthIdx].k.toLowerCase()} skin, ${under} undertone. Adjust below if it looks off.`, toHex(R,G,B));
+});
+
+update();
+</script>
+</body>
+</html>
