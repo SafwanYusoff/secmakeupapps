@@ -48,6 +48,9 @@ ul{list-style:none;margin:0;padding:0}
 li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
 li b{font-weight:700}
 li span.n{color:var(--muted)}
+details{border-top:1px solid var(--line)}
+details summary{cursor:pointer;font-weight:700;padding:10px 0;list-style-position:inside}
+details ul{margin-bottom:2px}
 .shop{flex-shrink:0;font-size:.82rem;font-weight:700;text-decoration:none;color:#fff;background:var(--shopee);border-radius:999px;padding:3px 12px;white-space:nowrap}
 .shop:hover{filter:brightness(1.08)}
 @media (prefers-color-scheme:dark){.shop{color:#2A0E05}}
@@ -159,25 +162,41 @@ const PRODUCTS = {
     {b:'Maybelline', n:'Fit Me Matte + Poreless Foundation', q:'Maybelline Fit Me Matte Poreless Foundation'},
     {b:"L'Oréal Paris", n:'True Match Foundation', q:"L'Oreal Paris True Match Foundation"},
     {b:'Revlon', n:'ColorStay Foundation', q:'Revlon ColorStay Foundation'},
-    {b:'Silkygirl', n:'Foundation', q:'Silkygirl foundation'}
+    {b:'Silkygirl', n:'Foundation', q:'Silkygirl foundation'},
+    {b:'Focallure', n:'Staymax Foundation', q:'Focallure foundation'},
+    {b:'Etude', n:'Double Lasting Foundation', q:'Etude Double Lasting Foundation'},
+    {b:'Wet n Wild', n:'Photo Focus Foundation', q:'Wet n Wild Photo Focus Foundation'},
+    {b:'Wardah', n:'Foundation', q:'Wardah foundation'}
   ],
   blush:[
     {b:'Maybelline', n:'Fit Me Blush', q:'Maybelline Fit Me Blush'},
     {b:'Silkygirl', n:'Blush', q:'Silkygirl blush'},
     {b:'Essence', n:'Blush', q:'Essence blush'},
-    {b:'Catrice', n:'Blush Box', q:'Catrice Blush Box'}
+    {b:'Catrice', n:'Blush Box', q:'Catrice Blush Box'},
+    {b:'Canmake', n:'Cream Cheek', q:'Canmake Cream Cheek'},
+    {b:'rom&amp;nd', n:'Better Than Cheek', q:'Romand Better Than Cheek'},
+    {b:'Focallure', n:'Blush', q:'Focallure blush'},
+    {b:'Wet n Wild', n:'Color Icon Blush', q:'Wet n Wild Color Icon Blush'}
   ],
   lips:[
     {b:'Maybelline', n:'SuperStay Matte Ink', q:'Maybelline SuperStay Matte Ink'},
     {b:"L'Oréal Paris", n:'Color Riche lipstick', q:"L'Oreal Paris Color Riche lipstick"},
     {b:'Revlon', n:'Super Lustrous lipstick', q:'Revlon Super Lustrous lipstick'},
-    {b:'Silkygirl', n:'Lipstick', q:'Silkygirl lipstick'}
+    {b:'Silkygirl', n:'Lipstick', q:'Silkygirl lipstick'},
+    {b:'rom&amp;nd', n:'Juicy Lasting Tint', q:'Romand Juicy Lasting Tint'},
+    {b:'Peripera', n:'Ink Velvet', q:'Peripera Ink Velvet'},
+    {b:'Wardah', n:'Exclusive Matte Lip Cream', q:'Wardah Exclusive Matte Lip Cream'},
+    {b:'Hanasui', n:'Mattedorable Lip Cream', q:'Hanasui Mattedorable Lip Cream'}
   ],
   eyes:[
     {b:'Maybelline', n:'The Nudes palette', q:'Maybelline The Nudes eyeshadow palette'},
     {b:'Silkygirl', n:'Eyeshadow palette', q:'Silkygirl eyeshadow palette'},
     {b:'Revlon', n:'ColorStay eyeshadow', q:'Revlon ColorStay eyeshadow'},
-    {b:'Catrice', n:'Eyeshadow palette', q:'Catrice eyeshadow palette'}
+    {b:'Catrice', n:'Eyeshadow palette', q:'Catrice eyeshadow palette'},
+    {b:'Canmake', n:'Perfect Stylist Eyes', q:'Canmake Perfect Stylist Eyes'},
+    {b:'rom&amp;nd', n:'Better Than Palette', q:'Romand Better Than Palette'},
+    {b:'Focallure', n:'Eyeshadow palette', q:'Focallure eyeshadow palette'},
+    {b:'Wet n Wild', n:'Color Icon eyeshadow palette', q:'Wet n Wild Color Icon eyeshadow palette'}
   ]
 };
 
@@ -207,8 +226,11 @@ function mkButtons(id, items, key, cls, render){
 
 function shopUrl(q){ return 'https://shopee.com.my/search?keyword=' + encodeURIComponent(q); }
 function category(title, colors, tip, list){
-  const rows = list.map(p=>`<li><span><b>${p.b}</b> <span class="n">${p.n}</span></span><a class="shop" href="${shopUrl(p.q)}" target="_blank" rel="noopener noreferrer" aria-label="Find ${p.b} ${p.n} on Shopee (opens in a new tab)">Shopee</a></li>`).join('');
-  return `<article class="cat"><div class="cat-head"><h2>${title}</h2><div class="dots" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div></div><p class="tip">${tip}</p><ul>${rows}</ul></article>`;
+  const row = p => `<li><span><b>${p.b}</b> <span class="n">${p.n}</span></span><a class="shop" href="${shopUrl(p.q)}" target="_blank" rel="noopener noreferrer" aria-label="Find ${p.b} ${p.n} on Shopee (opens in a new tab)">Shopee</a></li>`;
+  const top = list.slice(0,4).map(row).join('');
+  const more = list.slice(4);
+  const moreHtml = more.length ? `<details><summary>More brands (${more.length})</summary><ul>${more.map(row).join('')}</ul></details>` : '';
+  return `<article class="cat"><div class="cat-head"><h2>${title}</h2><div class="dots" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</div></div><p class="tip">${tip}</p><ul>${top}</ul>${moreHtml}</article>`;
 }
 
 function update(){
